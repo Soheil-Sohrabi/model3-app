@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Model 3 companion | Dark neumorphism car app</title>
+<link rel="icon" href="/favicon.png" type="image/png" sizes="48x48"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="description" content="A working car companion app in dark neumorphism: lock and unlock, set the climate with a dial, charge to a limit and find the car.">
+<meta name="theme-color" content="#1c1d21">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1c1d21;--bg2:#24262b;--hi:#2c2f35;--lo:#121316;--ink:#e9ebef;--mut:#7f848e;--blue:#47c8ff;--blue2:#2f80ed;--red:#ff5b5b}
+*{box-sizing:border-box;margin:0}
+body{font-family:Inter,system-ui,sans-serif;background:radial-gradient(1200px 800px at 70% 10%,#33363d,#141518);color:var(--ink);min-height:100vh;overflow-x:hidden}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.page{min-height:100vh;display:grid;place-items:center;grid-template-columns:1fr;gap:60px;padding:0}
+.intro{display:none}
+@media (min-width:1000px){.page{grid-template-columns:minmax(0,440px) 400px;justify-content:center;padding:40px}.intro{display:block}}
+.intro h1{font-size:60px;line-height:1.02;letter-spacing:-.03em}
+.intro h1 span{color:var(--blue)}
+.intro p{color:var(--mut);font-size:17px;line-height:1.7;margin-top:20px}
+.intro ul{color:var(--mut);margin-top:24px;padding-left:18px;line-height:2}
+.intro small{display:block;color:#5a5f68;margin-top:30px;font-size:12px;line-height:1.6}
+.phone{position:relative;width:100%;max-width:400px;height:100vh;background:linear-gradient(160deg,#2a2c31,#1a1b1f 60%);overflow:hidden;overflow:clip;display:flex;flex-direction:column}
+@media (min-width:440px){.phone{height:min(860px,calc(100vh - 40px));border-radius:48px;box-shadow:0 50px 90px -30px #000,inset 0 0 0 1px rgba(255,255,255,.06)}}
+.status{display:flex;justify-content:space-between;padding:16px 30px 0;font-size:14px;font-weight:600}
+.scr{position:absolute;inset:44px 0 92px;overflow-y:auto;padding:16px 26px 30px;scrollbar-width:none;transition:opacity .35s,transform .35s}
+.scr::-webkit-scrollbar{display:none}
+.scr[hidden]{display:block;opacity:0;transform:translateY(16px);pointer-events:none;visibility:hidden}
+.neu{background:linear-gradient(145deg,#26282d,#1e1f23);box-shadow:8px 8px 18px var(--lo),-6px -6px 16px var(--hi);border-radius:22px}
+.neu-in{background:linear-gradient(145deg,#1b1c20,#25272c);box-shadow:inset 5px 5px 12px var(--lo),inset -5px -5px 12px var(--hi)}
+.rbtn{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;transition:transform .15s,box-shadow .2s,color .2s}
+.rbtn:hover{color:var(--blue)}
+.rbtn:active,.rbtn.on{box-shadow:inset 4px 4px 10px var(--lo),inset -4px -4px 10px var(--hi);transform:scale(.97)}
+.rbtn.on{color:var(--blue)}
+.rbtn svg{width:22px;height:22px}
+.hdr{display:flex;justify-content:space-between;align-items:center}
+.hdr h2{font-size:28px;font-weight:700}
+.range{display:flex;align-items:center;gap:8px;color:var(--mut);margin-top:6px;font-size:15px}
+.batt{width:26px;height:12px;border:1.5px solid var(--mut);border-radius:3px;padding:1px;position:relative}
+.batt:after{content:"";position:absolute;right:-4px;top:3px;width:2px;height:4px;background:var(--mut);border-radius:1px}
+.batt i{display:block;height:100%;background:var(--blue);border-radius:1px;transition:width .5s}
+.car{position:relative;margin:26px -26px 10px;height:220px}
+.car img{width:100%;height:100%;object-fit:cover;object-position:50% 58%;-webkit-mask-image:radial-gradient(ellipse 62% 58% at 50% 55%,#000 55%,transparent 75%);mask-image:radial-gradient(ellipse 62% 58% at 50% 55%,#000 55%,transparent 75%);filter:brightness(.92) contrast(1.05);transition:transform .6s,filter .6s}
+.car.unlocked img{transform:scale(1.03);filter:brightness(1.05)}
+.car:after{content:"";position:absolute;left:18%;right:18%;bottom:8px;height:26px;border-radius:50%;background:radial-gradient(rgba(71,200,255,.35),transparent 70%);opacity:0;transition:opacity .5s}
+.car.charging:after{opacity:1;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.4}}
+.quick{display:flex;justify-content:space-around;padding:14px 10px;margin-top:6px}
+.quick .rbtn{width:48px;height:48px;color:var(--mut)}
+.quick .rbtn.on{color:var(--blue)}
+.list{margin-top:24px;padding:8px 18px;border-radius:26px}
+.li{display:flex;align-items:center;gap:16px;padding:16px 4px;width:100%;text-align:left;border-bottom:1px solid rgba(255,255,255,.05);transition:padding .2s}
+.li:last-child{border:0}
+.li:hover{padding-left:10px}
+.li svg{width:22px;color:var(--mut);flex:none}
+.li b{font-weight:600;display:block}
+.li small{color:var(--mut);font-size:13px}
+.li .chev{margin-left:auto;color:var(--mut)}
+/* climate */
+.dialw{display:grid;place-items:center;margin:30px 0 20px}
+.dial{position:relative;width:240px;height:240px;border-radius:50%;touch-action:none;cursor:grab}
+.dial svg{position:absolute;inset:0;transform:rotate(135deg)}
+.dial .knob{position:absolute;inset:44px;border-radius:50%;display:grid;place-items:center;font-size:34px;font-weight:600}
+.dial .knob small{font-size:16px;margin-left:2px}
+.dial circle.track{stroke:#151619}
+.dial circle.val{stroke:url(#g);transition:stroke-dashoffset .25s}
+.dial .dot{position:absolute;width:20px;height:20px;border-radius:50%;background:#e9fbff;box-shadow:0 0 14px var(--blue);left:50%;top:50%;margin:-10px}
+.row{display:flex;align-items:center;gap:16px;margin-top:22px}
+.row label{width:40px;color:var(--mut);font-size:15px}
+.row .rbtn{width:48px;height:48px;flex:none}
+input[type=range]{-webkit-appearance:none;appearance:none;flex:1;height:8px;border-radius:8px;background:linear-gradient(90deg,var(--blue2),var(--blue)) 0/var(--p,50%) 100% no-repeat,#131417;box-shadow:inset 2px 2px 5px #000;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:#2b2e34;box-shadow:3px 3px 8px #000,-2px -2px 6px #3a3d44;cursor:pointer}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#2b2e34;border:0;box-shadow:3px 3px 8px #000}
+.bar{display:flex;justify-content:space-between;align-items:center;margin-top:30px;padding:16px 20px;border-radius:26px}
+.bar .t{font-size:30px;font-weight:500}
+.bar small{display:block;text-align:center;color:var(--mut);font-size:12px;margin-top:6px}
+.arr{width:36px;height:36px;border-radius:50%;font-size:20px;color:var(--mut);transition:color .2s}.arr:hover{color:var(--ink)}
+/* charging */
+.big{font-size:64px;font-weight:700;letter-spacing:-.03em;margin-top:16px}
+.big small{font-size:22px;color:var(--mut);font-weight:500}
+.cbar{height:16px;border-radius:10px;margin:20px 0 8px;position:relative;overflow:hidden}
+.cbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,#1fa36b,#5fe3a1);border-radius:10px;transition:width .5s}
+.cbar i.on{background-image:linear-gradient(90deg,#1fa36b,#5fe3a1),linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);background-size:100% 100%,40% 100%;background-repeat:no-repeat;animation:sh 1.4s linear infinite}
+@keyframes sh{from{background-position:0 0,-60% 0}to{background-position:0 0,160% 0}}
+.cbar b{position:absolute;top:0;bottom:0;width:2px;background:#fff;opacity:.8}
+.meta{display:flex;justify-content:space-between;color:var(--mut);font-size:13px}
+.pbtn{width:100%;margin-top:26px;padding:18px;border-radius:20px;font-weight:600;color:var(--blue);transition:transform .15s}
+.pbtn:active{transform:scale(.98)}
+/* controls grid */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:24px}
+.tile{padding:22px 18px;border-radius:24px;text-align:left;transition:color .2s,box-shadow .2s}
+.tile svg{width:28px;height:28px;color:var(--mut);transition:color .2s}
+.tile b{display:block;margin-top:16px}
+.tile small{color:var(--mut);font-size:13px}
+.tile.on{box-shadow:inset 5px 5px 12px var(--lo),inset -5px -5px 12px var(--hi)}
+.tile.on svg{color:var(--blue)}
+/* map */
+.map{height:300px;border-radius:26px;margin-top:22px;overflow:hidden;position:relative}
+.map svg{width:100%;height:100%}
+.pin{position:absolute;left:58%;top:46%;width:18px;height:18px;margin:-9px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 6px rgba(71,200,255,.25),0 0 24px var(--blue)}
+.pin:after{content:"";position:absolute;inset:-18px;border-radius:50%;border:2px solid var(--blue);animation:ping 2s ease-out infinite}
+@keyframes ping{from{transform:scale(.3);opacity:1}to{transform:scale(1.4);opacity:0}}
+.me{position:absolute;left:30%;top:70%;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff}
+/* tabbar */
+.tabs{position:absolute;left:0;right:0;bottom:0;height:92px;display:flex;justify-content:space-around;align-items:center;padding:0 16px 14px;background:linear-gradient(180deg,rgba(28,29,33,0),#1c1d21 30%)}
+.tabs button{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;color:var(--mut);transition:color .2s,transform .2s}
+.tabs button[aria-current=page]{color:var(--blue)}
+.tabs button:hover{transform:translateY(-2px)}
+.tabs svg{width:24px;height:24px}
+.toast{position:absolute;left:50%;top:56px;transform:translate(-50%,-140px);background:#2a2d33;color:var(--ink);padding:12px 18px;border-radius:16px;box-shadow:0 20px 40px -10px #000;font-size:14px;transition:transform .4s cubic-bezier(.2,.8,.2,1);z-index:9;white-space:nowrap}
+.toast.on{transform:translate(-50%,0)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+<link rel="canonical" href="https://model3-app-soheil.netlify.app/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Model 3 Companion App">
+<meta property="og:title" content="Model 3 Companion App | Website by Soheil Sohrabi">
+<meta property="og:description" content="Dark neumorphism car app that works: drag the climate dial, charge to a limit and lock the car.">
+<meta property="og:url" content="https://model3-app-soheil.netlify.app/">
+<meta property="og:image" content="https://soheilsohrabi.com/assets/og/model3-app.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Model 3 Companion App website">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Model 3 Companion App | Website by Soheil Sohrabi">
+<meta name="twitter:description" content="Dark neumorphism car app that works: drag the climate dial, charge to a limit and lock the car.">
+<meta name="twitter:image" content="https://soheilsohrabi.com/assets/og/model3-app.jpg">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+ <symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 7.7-1.5"/></symbol>
+ <symbol id="i-fan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="1.6"/><path d="M12 10.4C11 6 13 3 15.5 4s1.5 5-3.5 6.4M13.6 12c4.4-1 7.4 1 6.4 3.5s-5 1.5-6.4-3.5M12 13.6c1 4.4-1 7.4-3.5 6.4s-1.5-5 3.5-6.4M10.4 12C6 13 3 11 4 8.5s5-1.5 6.4 3.5"/></symbol>
+ <symbol id="i-bolt" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+ <symbol id="i-car" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M3 16v-3l2-5h14l2 5v3"/><path d="M3 16h18v2H3z"/><circle cx="7" cy="16" r="1.5"/><circle cx="17" cy="16" r="1.5"/></symbol>
+ <symbol id="i-pin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11 21 3l-8 18-2-8z"/></symbol>
+ <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4.5-6 8-6s7 2 8 6"/></symbol>
+ <symbol id="i-gear" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></symbol>
+ <symbol id="i-snow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/></symbol>
+ <symbol id="i-heat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M8 20c-2-3 2-5 0-8s0-6 0-8M12 20c-2-3 2-5 0-8s0-6 0-8M16 20c-2-3 2-5 0-8s0-6 0-8"/></symbol>
+ <symbol id="i-power" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0"/></symbol>
+ <symbol id="i-trunk" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 15h18l-2-6H5zM5 15v4h14v-4"/></symbol>
+ <symbol id="i-light" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M10 6c-4 0-6 3-6 6s2 6 6 6h2V6zM15 8h6M15 12h6M15 16h6"/></symbol>
+ <symbol id="i-horn" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 10h3l8-5v14l-8-5H4zM18 9a4 4 0 0 1 0 6"/></symbol>
+ <symbol id="i-vent" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h10M7 14h10"/></symbol>
+</svg>
+<div class="page">
+  <section class="intro" aria-label="About this app">
+    <h1>Your car, <span>in your pocket.</span></h1>
+    <p>A working companion app in dark neumorphism. Lock the car, warm it up before you leave, charge to a limit and see where you parked.</p>
+    <ul><li>Drag the climate dial or use the arrows</li><li>Start a charge and watch the range rise</li><li>Every switch remembers its state</li></ul>
+    <small>Design concept by Soheil Sohrabi, not affiliated with Tesla. Photo: Alexander-93, CC BY-SA 4.0, via Wikimedia Commons.</small>
+  </section>
+  <main class="phone" id="phone">
+    <div class="status" aria-hidden="true"><span id="clock">9:41</span><span>&#9679;&#9679;&#9679; &#9646;</span></div>
+    <div class="toast" id="toast" role="status"></div>
+
+    <section class="scr" id="s-home" aria-label="Car">
+      <div class="hdr"><div><h2>Model 3</h2><div class="range"><span class="batt"><i id="h-batt"></i></span><span id="h-range">187 km</span></div></div><button class="rbtn neu" data-go="profile" aria-label="Profile"><svg><use href="#i-user"/></svg></button></div>
+      <div class="car" id="car"><img src="img/f148043991.webp" alt="A white Model 3 parked on a street" width="1400" height="847"></div>
+      <div class="quick neu" role="group" aria-label="Quick controls">
+        <button class="rbtn" id="q-lock" aria-label="Lock or unlock"><svg><use href="#i-lock"/></svg></button>
+        <button class="rbtn" id="q-clim" aria-label="Climate on or off"><svg><use href="#i-fan"/></svg></button>
+        <button class="rbtn" id="q-charge" aria-label="Start or stop charging"><svg><use href="#i-bolt"/></svg></button>
+        <button class="rbtn" id="q-trunk" aria-label="Open or close the boot"><svg><use href="#i-trunk"/></svg></button>
+      </div>
+      <div class="list neu">
+        <button class="li" data-go="control"><svg><use href="#i-car"/></svg><span><b>Control</b><small id="l-ctrl">Locked</small></span><span class="chev">&#8250;</span></button>
+        <button class="li" data-go="climate"><svg><use href="#i-fan"/></svg><span><b>Climate</b><small id="l-clim">Interior 20° C</small></span><span class="chev">&#8250;</span></button>
+        <button class="li" data-go="charge"><svg><use href="#i-bolt"/></svg><span><b>Charging</b><small id="l-chg">Not plugged in</small></span><span class="chev">&#8250;</span></button>
+        <button class="li" data-go="location"><svg><use href="#i-pin"/></svg><span><b>Location</b><small>Parked · St-Charles car park</small></span><span class="chev">&#8250;</span></button>
+      </div>
+    </section>
+
+    <section class="scr" id="s-climate" hidden aria-label="Climate">
+      <div class="hdr"><button class="rbtn neu" data-go="home" aria-label="Back">&#8249;</button><h2 style="font-size:24px">Climate</h2><button class="rbtn neu" aria-label="Settings" data-toast="Climate schedule: weekdays 7:40"><svg><use href="#i-gear"/></svg></button></div>
+      <div class="dialw"><div class="dial neu" id="dial" role="slider" tabindex="0" aria-label="Temperature" aria-valuemin="16" aria-valuemax="28" aria-valuenow="20">
+        <svg viewBox="0 0 240 240"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f80ed"/><stop offset="1" stop-color="#9ff0ff"/></linearGradient></defs><circle class="track" cx="120" cy="120" r="104" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="490 654"/><circle class="val" id="arc" cx="120" cy="120" r="104" fill="none" stroke-width="12" stroke-linecap="round" stroke-dasharray="490 654" stroke-dashoffset="245"/></svg>
+        <span class="dot" id="dot"></span>
+        <div class="knob neu"><span><span id="temp">20</span>°<small>C</small></span></div></div></div>
+      <div class="row"><label>Ac</label><button class="rbtn neu on" id="t-ac" aria-label="Air conditioning"><svg><use href="#i-snow"/></svg></button><input type="range" id="r-ac" min="0" max="100" value="40" aria-label="AC strength"></div>
+      <div class="row"><label>Fan</label><button class="rbtn neu" id="t-fan" aria-label="Fan"><svg><use href="#i-fan"/></svg></button><input type="range" id="r-fan" min="0" max="100" value="15" aria-label="Fan speed"></div>
+      <div class="row"><label>Heat</label><button class="rbtn neu" id="t-heat" aria-label="Seat heating"><svg><use href="#i-heat"/></svg></button><input type="range" id="r-heat" min="0" max="100" value="0" aria-label="Seat heat"></div>
+      <div class="bar neu"><div><button class="rbtn" id="c-power" aria-label="Climate on or off"><svg><use href="#i-power"/></svg></button><small id="c-on">Off</small></div>
+        <button class="arr" data-t="-1" aria-label="Colder">&#8249;</button><span class="t"><span id="temp2">20</span>°</span><button class="arr" data-t="1" aria-label="Warmer">&#8250;</button>
+        <div><button class="rbtn" id="c-vent" aria-label="Vent windows"><svg><use href="#i-vent"/></svg></button><small>Vent</small></div></div>
+    </section>
+
+    <section class="scr" id="s-charge" hidden aria-label="Charging">
+      <div class="hdr"><button class="rbtn neu" data-go="home" aria-label="Back">&#8249;</button><h2 style="font-size:24px">Charging</h2><span style="width:52px"></span></div>
+      <div class="car" id="car2" style="height:170px"><img src="img/f166528644.webp" alt="A Model 3 at a charging station" width="1400" height="1227"></div>
+      <p class="big"><span id="c-pct">58</span><small>%</small></p>
+      <p style="color:var(--mut)" id="c-txt">Ready to charge · <span id="c-range">187</span> km range</p>
+      <div class="cbar neu-in"><i id="c-fill"></i><b id="c-mark"></b></div>
+      <div class="meta"><span>0%</span><span>Limit <b id="c-lim">80</b>%</span><span>100%</span></div>
+      <div class="row"><label>Limit</label><input type="range" id="r-lim" min="50" max="100" value="80" aria-label="Charge limit"></div>
+      <button class="pbtn neu" id="c-btn">Start charging</button>
+    </section>
+
+    <section class="scr" id="s-control" hidden aria-label="Controls">
+      <div class="hdr"><button class="rbtn neu" data-go="home" aria-label="Back">&#8249;</button><h2 style="font-size:24px">Control</h2><span style="width:52px"></span></div>
+      <div class="grid" id="tiles">
+        <button class="tile neu" data-k="lock"><svg><use href="#i-lock"/></svg><b>Doors</b><small>Locked</small></button>
+        <button class="tile neu" data-k="trunk"><svg><use href="#i-trunk"/></svg><b>Boot</b><small>Closed</small></button>
+        <button class="tile neu" data-k="lights"><svg><use href="#i-light"/></svg><b>Flash lights</b><small>Tap to flash</small></button>
+        <button class="tile neu" data-k="horn"><svg><use href="#i-horn"/></svg><b>Honk</b><small>Tap to honk</small></button>
+        <button class="tile neu" data-k="vent"><svg><use href="#i-vent"/></svg><b>Windows</b><small>Closed</small></button>
+        <button class="tile neu" data-k="sentry"><svg><use href="#i-car"/></svg><b>Sentry</b><small>Off</small></button>
+      </div>
+    </section>
+
+    <section class="scr" id="s-location" hidden aria-label="Location">
+      <div class="hdr"><button class="rbtn neu" data-go="home" aria-label="Back">&#8249;</button><h2 style="font-size:24px">Location</h2><span style="width:52px"></span></div>
+      <div class="map neu-in"><svg viewBox="0 0 350 300" aria-hidden="true"><g stroke="#2e3138" stroke-width="14" fill="none" stroke-linecap="round"><path d="M-10 80 360 120M-10 220 360 190M90 -10 120 310M250 -10 210 310"/></g><g stroke="#262930" stroke-width="6" fill="none"><path d="M-10 150 360 150M170 -10 170 310M40 -10 60 310"/></g><path d="M105 210 120 190 175 160 203 138" stroke="#47c8ff" stroke-width="3" stroke-dasharray="6 6" fill="none"/></svg><span class="me"></span><span class="pin"></span></div>
+      <div class="list neu"><div class="li"><svg><use href="#i-pin"/></svg><span><b>St-Charles car park, level 2</b><small id="walk">320 m away · 4 min walk</small></span></div>
+        <button class="li" data-toast="Lights flashed"><svg><use href="#i-light"/></svg><span><b>Flash lights to find it</b><small>Works within 1 km</small></span><span class="chev">&#8250;</span></button></div>
+    </section>
+
+    <section class="scr" id="s-profile" hidden aria-label="Profile">
+      <div class="hdr"><button class="rbtn neu" data-go="home" aria-label="Back">&#8249;</button><h2 style="font-size:24px">Profile</h2><span style="width:52px"></span></div>
+      <div class="list neu"><div class="li"><svg><use href="#i-user"/></svg><span><b>Driver 1</b><small>Seat and mirrors saved</small></span></div><div class="li"><svg><use href="#i-car"/></svg><span><b>Odometer</b><small>18,402 km</small></span></div><button class="li" id="reset"><svg><use href="#i-gear"/></svg><span><b>Reset demo</b><small>Clears saved switches</small></span></button></div>
+      <p style="color:var(--mut);font-size:12px;line-height:1.6;margin-top:24px">Design concept by Soheil Sohrabi, not affiliated with Tesla. Nothing here connects to a real car.</p>
+    </section>
+
+    <nav class="tabs" aria-label="App">
+      <button data-go="home" aria-label="Car" aria-current="page"><svg><use href="#i-car"/></svg></button>
+      <button data-go="charge" aria-label="Charging"><svg><use href="#i-bolt"/></svg></button>
+      <button data-go="climate" aria-label="Climate"><svg><use href="#i-fan"/></svg></button>
+      <button data-go="location" aria-label="Location"><svg><use href="#i-pin"/></svg></button>
+      <button data-go="profile" aria-label="Profile"><svg><use href="#i-user"/></svg></button>
+    </nav>
+  </main>
+</div>
+<script>
+const KEY='car.v1',$=s=>document.querySelector(s);
+let S=Object.assign({lock:true,trunk:false,vent:false,sentry:false,clim:false,temp:20,ac:40,fan:15,heat:0,acOn:true,fanOn:false,heatOn:false,pct:58,lim:80,charging:false},JSON.parse(localStorage.getItem(KEY)||'{}'));
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2000)}
+function go(id){document.querySelectorAll('.scr').forEach(s=>s.hidden=s.id!=='s-'+id);document.querySelectorAll('.tabs button').forEach(b=>b.dataset.go===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));document.getElementById('s-'+id).scrollTop=0}
+const km=p=>Math.round(p*3.22);
+function paint(){
+ $('#q-lock').classList.toggle('on',!S.lock);$('#q-lock').innerHTML=`<svg><use href="#i-${S.lock?'lock':'unlock'}"/></svg>`;$('#car').classList.toggle('unlocked',!S.lock);
+ $('#q-clim').classList.toggle('on',S.clim);$('#q-charge').classList.toggle('on',S.charging);$('#q-trunk').classList.toggle('on',S.trunk);
+ $('#l-ctrl').textContent=(S.lock?'Locked':'Unlocked')+(S.trunk?' · boot open':'');$('#l-clim').textContent=(S.clim?'On · ':'')+'Interior '+S.temp+'° C';
+ $('#l-chg').textContent=S.charging?`Charging · ${Math.round(S.pct)}%`:'Not plugged in';
+ $('#h-batt').style.width=S.pct+'%';$('#h-range').textContent=km(S.pct)+' km';
+ // climate
+ $('#temp').textContent=$('#temp2').textContent=S.temp;const f=(S.temp-16)/12;$('#arc').style.strokeDashoffset=490-490*f;
+ const a=(135+270*f)*Math.PI/180;$('#dot').style.transform=`translate(${Math.cos(a)*104}px,${Math.sin(a)*104}px)`;$('#dial').setAttribute('aria-valuenow',S.temp);
+ $('#c-power').classList.toggle('on',S.clim);$('#c-on').textContent=S.clim?'On':'Off';$('#c-vent').classList.toggle('on',S.vent);
+ [['ac','acOn'],['fan','fanOn'],['heat','heatOn']].forEach(([k,o])=>{const r=$('#r-'+k);r.value=S[k];r.style.setProperty('--p',S[k]+'%');$('#t-'+k).classList.toggle('on',S[o])});
+ // charge
+ $('#c-pct').textContent=Math.round(S.pct);$('#c-range').textContent=km(S.pct);$('#c-fill').style.width=S.pct+'%';$('#c-fill').classList.toggle('on',S.charging);$('#c-mark').style.left=S.lim+'%';
+ $('#c-lim').textContent=S.lim;$('#r-lim').value=S.lim;$('#r-lim').style.setProperty('--p',(S.lim-50)*2+'%');$('#c-btn').textContent=S.charging?'Stop charging':S.pct>=S.lim?'Charged to limit':'Start charging';
+ $('#c-txt').firstChild.textContent=S.charging?'Charging at 11 kW · ':'Ready to charge · ';$('#car2').classList.toggle('charging',S.charging);
+ // tiles
+ const lab={lock:[S.lock,'Locked','Unlocked'],trunk:[S.trunk,'Open','Closed'],vent:[S.vent,'Vented','Closed'],sentry:[S.sentry,'On','Off']};
+ document.querySelectorAll('.tile').forEach(t=>{const l=lab[t.dataset.k];if(!l)return;t.classList.toggle('on',t.dataset.k==='lock'?!S.lock:l[0]);t.querySelector('small').textContent=l[0]?l[1]:l[2];if(t.dataset.k==='lock')t.querySelector('use').setAttribute('href',S.lock?'#i-lock':'#i-unlock')});
+ save()}
+const tog=(k,msg)=>{S[k]=!S[k];paint();toast(msg(S[k]))};
+$('#q-lock').onclick=()=>tog('lock',v=>v?'Car locked':'Car unlocked');
+$('#q-clim').onclick=$('#c-power').onclick=()=>tog('clim',v=>v?`Climate on, heading to ${S.temp}°`:'Climate off');
+$('#q-trunk').onclick=()=>tog('trunk',v=>v?'Boot opened':'Boot closed');
+$('#q-charge').onclick=$('#c-btn').onclick=()=>{if(!S.charging&&S.pct>=S.lim)return toast('Already charged to the limit');tog('charging',v=>v?'Charging started':'Charging stopped')};
+$('#c-vent').onclick=()=>tog('vent',v=>v?'Windows vented':'Windows closed');
+[['ac','acOn','AC'],['fan','fanOn','Fan'],['heat','heatOn','Seat heat']].forEach(([k,o,n])=>{$('#t-'+k).onclick=()=>tog(o,v=>`${n} ${v?'on':'off'}`);$('#r-'+k).oninput=e=>{S[k]=+e.target.value;S[o]=S[k]>0;paint()}});
+$('#r-lim').oninput=e=>{S.lim=+e.target.value;if(S.pct>=S.lim)S.charging=false;paint()};
+document.querySelectorAll('[data-t]').forEach(x=>x.onclick=()=>{S.temp=Math.min(28,Math.max(16,S.temp+ +x.dataset.t));paint()});
+// dial drag
+const dial=$('#dial');function fromPointer(e){const r=dial.getBoundingClientRect();let a=Math.atan2(e.clientY-r.top-r.height/2,e.clientX-r.left-r.width/2)*180/Math.PI;a=(a-135+720)%360;if(a>270)a=a>315?0:270;S.temp=Math.round(16+a/270*12);paint()}
+dial.onpointerdown=e=>{dial.setPointerCapture(e.pointerId);fromPointer(e);dial.onpointermove=fromPointer};dial.onpointerup=()=>dial.onpointermove=null;
+dial.onkeydown=e=>{if(['ArrowUp','ArrowRight'].includes(e.key))S.temp=Math.min(28,S.temp+1);else if(['ArrowDown','ArrowLeft'].includes(e.key))S.temp=Math.max(16,S.temp-1);else return;e.preventDefault();paint()};
+document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{const k=t.dataset.k;if(k==='lights'||k==='horn'){t.classList.add('on');setTimeout(()=>t.classList.remove('on'),500);return toast(k==='horn'?'Honk!':'Lights flashed')}
+ if(k==='lock')return $('#q-lock').click();if(k==='trunk')return $('#q-trunk').click();if(k==='vent')return $('#c-vent').click();tog('sentry',v=>v?'Sentry mode on':'Sentry mode off')});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(g.dataset.go);const t=e.target.closest('[data-toast]');if(t)toast(t.dataset.toast)});
+$('#reset').onclick=()=>{localStorage.removeItem(KEY);location.reload()};
+setInterval(()=>{if(S.charging){S.pct=Math.min(S.lim,S.pct+.25);if(S.pct>=S.lim){S.charging=false;toast('Charged to '+S.lim+'%')}paint()}const d=new Date();$('#clock').textContent=d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')},400);
+paint();go('home');
+</script>
+</body>
+</html>
