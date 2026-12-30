@@ -8,7 +8,7 @@ Dark neumorphism car app that works: drag the climate dial, charge to a limit an
 
 ## About
 
-A working car companion app in dark neumorphism, built from my Figma screens. The home screen shows the car, its range and four quick switches; climate has a dial you can drag plus AC, fan and seat heat.
+A working car companion app in dark neumorphism, built from Figma Community screens. The home screen shows the car, its range and four quick switches; climate has a dial you can drag plus AC, fan and seat heat.
 
 Charging fills the battery up to a limit you set, the controls lock, vent and flash the car, and every switch remembers its state on the device.
 
@@ -21,7 +21,7 @@ Charging fills the battery up to a limit you set, the controls lock, vent and fl
 
 ## Built with
 
-HTML, CSS, JavaScript (designed in Figma)
+HTML, CSS, JavaScript (from a Figma Community design)
 
 ## Run it on your computer
 
@@ -37,6 +37,10 @@ npx serve .
 |---|---|
 | `img/` | images |
 | `index.html` | the page |
+
+## Design credit
+
+Design: [Dark Neumorphism UI Tesla app](https://www.figma.com/community/file/1075333697693168660) by **Sou**, from Figma Community, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed and turned into a working site in code.
 
 ## Author
 
